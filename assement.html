@@ -1,0 +1,108 @@
+<template>
+
+    <lightning-card title="Invoice Generator" icon-name="standard:invoice">
+
+        <!-- STEP 1 -->
+
+        <template if:true={isStep1}>
+
+            <div class="slds-p-around_medium">
+
+                <lightning-record-view-form
+                    record-id={recordId}
+                    object-api-name="Opportunity">
+
+                    <lightning-output-field field-name="Name"></lightning-output-field>
+
+                    <lightning-output-field field-name="StageName"></lightning-output-field>
+
+                    <lightning-output-field field-name="CloseDate"></lightning-output-field>
+
+                </lightning-record-view-form>
+
+                <div class="buttonClass">
+
+                    <lightning-button
+                        label="Next"
+                        variant="brand"
+                        onclick={goToStep2}>
+                    </lightning-button>
+
+                </div>
+
+            </div>
+
+        </template>
+
+        <!-- STEP 2 -->
+
+        <template if:true={isStep2}>
+
+            <div class="slds-p-around_medium">
+
+                <template for:each={items} for:item="item" for:index="index">
+
+                    <div key={item.id} class="rowClass">
+
+                        <lightning-input
+                            label="Product Name"
+                            value={item.productName}
+                            data-index={index}
+                            data-field="productName"
+                            onchange={handleChange}>
+                        </lightning-input>
+
+                        <lightning-input
+                            type="number"
+                            label="Quantity"
+                            value={item.quantity}
+                            data-index={index}
+                            data-field="quantity"
+                            onchange={handleChange}>
+                        </lightning-input>
+
+                        <lightning-input
+                            type="number"
+                            label="Price"
+                            value={item.price}
+                            data-index={index}
+                            data-field="price"
+                            onchange={handleChange}>
+                        </lightning-input>
+
+                    </div>
+
+                </template>
+
+                <div class="buttonClass">
+
+                    <lightning-button
+                        label="Add Item"
+                        onclick={addItem}>
+                    </lightning-button>
+
+                </div>
+
+                <div class="totalClass">
+
+                    Total Amount : ₹ {totalAmount}
+
+                </div>
+
+                <div class="buttonClass">
+
+                    <lightning-button
+                        label="Save & Download PDF"
+                        variant="brand"
+                        onclick={handleSave}>
+                    </lightning-button>
+
+                </div>
+
+            </div>
+
+        </template>
+
+    </lightning-card>
+
+</template>

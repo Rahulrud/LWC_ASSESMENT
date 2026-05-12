@@ -1,0 +1,27 @@
+.rowClass {
+
+    display: flex;
+
+    gap: 10px;
+
+    margin-bottom: 15px;
+
+}
+
+.buttonClass {
+
+    margin-top: 15px;
+
+}
+
+.totalClass {
+
+    font-size: 18px;
+
+    font-weight: bold;
+
+    margin-top: 20px;
+
+    color: green;
+
+}
