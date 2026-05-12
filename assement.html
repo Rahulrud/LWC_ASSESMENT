@@ -1,108 +1,183 @@
 <template>
-
     <lightning-card title="Invoice Generator" icon-name="standard:invoice">
 
-        <!-- STEP 1 -->
+        <!-- Step Progress Indicator -->
+        <div class="slds-p-horizontal_medium slds-p-top_medium">
+            <lightning-progress-indicator
+                current-step={currentStep}
+                type="base"
+                variant="base">
+                <lightning-progress-step
+                    label="Opportunity Details"
+                    value="1">
+                </lightning-progress-step>
+                <lightning-progress-step
+                    label="Line Items & PDF"
+                    value="2">
+                </lightning-progress-step>
+            </lightning-progress-indicator>
+        </div>
 
+        <!-- Loading Spinner -->
+        <template if:true={isLoading}>
+            <lightning-spinner
+                alternative-text="Processing..."
+                size="medium"
+                class="slds-is-relative spinnerClass">
+            </lightning-spinner>
+        </template>
+
+        <!-- STEP 1: Opportunity Details -->
         <template if:true={isStep1}>
-
             <div class="slds-p-around_medium">
+                <div class="slds-text-heading_small slds-m-bottom_medium stepTitle">
+                    Review Opportunity Details
+                </div>
 
                 <lightning-record-view-form
                     record-id={recordId}
                     object-api-name="Opportunity">
-
-                    <lightning-output-field field-name="Name"></lightning-output-field>
-
-                    <lightning-output-field field-name="StageName"></lightning-output-field>
-
-                    <lightning-output-field field-name="CloseDate"></lightning-output-field>
-
+                    <div class="slds-grid slds-wrap">
+                        <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                            <lightning-output-field field-name="Name"></lightning-output-field>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                            <lightning-output-field field-name="Account.Name"></lightning-output-field>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                            <lightning-output-field field-name="StageName"></lightning-output-field>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                            <lightning-output-field field-name="CloseDate"></lightning-output-field>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                            <lightning-output-field field-name="Amount"></lightning-output-field>
+                        </div>
+                    </div>
                 </lightning-record-view-form>
 
-                <div class="buttonClass">
-
+                <div class="slds-m-top_medium slds-text-align_right">
                     <lightning-button
-                        label="Next"
+                        label="Next: Add Line Items"
                         variant="brand"
+                        icon-name="utility:forward"
+                        icon-position="right"
                         onclick={goToStep2}>
                     </lightning-button>
-
                 </div>
-
             </div>
-
         </template>
 
-        <!-- STEP 2 -->
-
+        <!-- STEP 2: Line Items & PDF Download -->
         <template if:true={isStep2}>
-
             <div class="slds-p-around_medium">
+                <div class="slds-text-heading_small slds-m-bottom_medium stepTitle">
+                    Add Invoice Line Items
+                </div>
 
+                <!-- Column Headers -->
+                <div class="headerRow slds-m-bottom_x-small">
+                    <span class="headerLabel nameCol">Product Name</span>
+                    <span class="headerLabel qtyCol">Quantity</span>
+                    <span class="headerLabel priceCol">Unit Price</span>
+                    <span class="headerLabel amountCol">Amount</span>
+                    <span class="headerLabel actionCol"></span>
+                </div>
+
+                <!-- Line Items -->
                 <template for:each={items} for:item="item" for:index="index">
-
                     <div key={item.id} class="rowClass">
-
-                        <lightning-input
-                            label="Product Name"
-                            value={item.productName}
-                            data-index={index}
-                            data-field="productName"
-                            onchange={handleChange}>
-                        </lightning-input>
-
-                        <lightning-input
-                            type="number"
-                            label="Quantity"
-                            value={item.quantity}
-                            data-index={index}
-                            data-field="quantity"
-                            onchange={handleChange}>
-                        </lightning-input>
-
-                        <lightning-input
-                            type="number"
-                            label="Price"
-                            value={item.price}
-                            data-index={index}
-                            data-field="price"
-                            onchange={handleChange}>
-                        </lightning-input>
-
+                        <div class="nameCol">
+                            <lightning-input
+                                label="Product Name"
+                                variant="label-hidden"
+                                value={item.productName}
+                                placeholder="Enter product name"
+                                data-index={index}
+                                data-field="productName"
+                                required
+                                onchange={handleChange}>
+                            </lightning-input>
+                        </div>
+                        <div class="qtyCol">
+                            <lightning-input
+                                type="number"
+                                label="Quantity"
+                                variant="label-hidden"
+                                value={item.quantity}
+                                min="1"
+                                data-index={index}
+                                data-field="quantity"
+                                required
+                                onchange={handleChange}>
+                            </lightning-input>
+                        </div>
+                        <div class="priceCol">
+                            <lightning-input
+                                type="number"
+                                label="Price"
+                                variant="label-hidden"
+                                value={item.price}
+                                min="0"
+                                step="0.01"
+                                formatter="currency"
+                                data-index={index}
+                                data-field="price"
+                                required
+                                onchange={handleChange}>
+                            </lightning-input>
+                        </div>
+                        <div class="amountCol">
+                            <span class="lineAmount">{item.lineTotal}</span>
+                        </div>
+                        <div class="actionCol">
+                            <template if:true={canRemoveItem}>
+                                <lightning-button-icon
+                                    icon-name="utility:delete"
+                                    variant="bare"
+                                    alternative-text="Remove item"
+                                    data-index={index}
+                                    onclick={removeItem}
+                                    class="deleteBtn">
+                                </lightning-button-icon>
+                            </template>
+                        </div>
                     </div>
-
                 </template>
 
-                <div class="buttonClass">
-
+                <!-- Add Item Button -->
+                <div class="slds-m-top_small">
                     <lightning-button
                         label="Add Item"
+                        icon-name="utility:add"
                         onclick={addItem}>
                     </lightning-button>
-
                 </div>
 
-                <div class="totalClass">
-
-                    Total Amount : ₹ {totalAmount}
-
+                <!-- Total Section -->
+                <div class="totalSection slds-m-top_medium">
+                    <div class="totalLabel">Total Amount</div>
+                    <div class="totalValue">{formattedTotal}</div>
                 </div>
 
-                <div class="buttonClass">
-
+                <!-- Action Buttons -->
+                <div class="slds-m-top_medium slds-grid slds-grid_align-spread">
+                    <lightning-button
+                        label="Back"
+                        icon-name="utility:back"
+                        onclick={goToStep1}>
+                    </lightning-button>
                     <lightning-button
                         label="Save & Download PDF"
                         variant="brand"
+                        icon-name="utility:download"
+                        icon-position="right"
+                        disabled={isLoading}
                         onclick={handleSave}>
                     </lightning-button>
-
                 </div>
-
             </div>
-
         </template>
 
     </lightning-card>
-
 </template>
